@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEMAY — ARCHIVE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000000;
+      color: #e8e8e8;
+      font-family: 'Courier New', Courier, monospace;
+      overflow-x: hidden;
+    }
+
+    /* Матрица из зелёных букв S */
+    #matrix-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* Стартовый экран WELCOME PRIME */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.8s ease;
+    }
+
+    .welcome-text {
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      user-select: none;
+    }
+
+    /* Основной контент (скрыт до клика) */
+    #main-content {
+      opacity: 0;
+      transition: opacity 1s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    /* Блок с текстом о модели */
+    .bio-section {
+      width: 100%;
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .bio-text {
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      line-height: 1.6;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #
