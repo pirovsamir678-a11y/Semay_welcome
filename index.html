@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEMAY — ARCHIVE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: #000000;
+      color: #e8e8e8;
+      font-family: 'Courier New', Courier, monospace;
+      overflow-x: hidden;
+    }
+
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.5s ease;
+    }
+
+    #welcome-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .welcome-text {
+      font-size: clamp(2rem, 5vw, 4rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      user-select: none;
+    }
+
+    .welcome-hint {
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      color: #888;
+      text-transform: uppercase;
+    }
+
+    #main-content {
+      display: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    #main-content.visible {
+      display: block;
+    }
+
+    .bio-section {
+      width: 100%;
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .bio-text {
+      font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      line-height: 1.6;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #dfdfdf;
+    }
+
+    .bio-text span {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .bio-text .name {
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .bio-text .quote {
+      font-style: italic;
+      color: #a0a0a0;
+      margin-top: 16px;
+    }
+
+    .video-banner {
+      width: 100%;
+      height: 70vh;
+      min-height: 360px;
+      max-height: 900px;
+      overflow: hidden;
+      background: #0b0b0b;
+      border-top: 1px solid #242424;
+      border-bottom: 1px solid #242424;
+      position: relative;
+    }
+
+    .video-banner video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-error {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      padding: 20px;
+      text-align: center;
+      background: #0b0b0b;
+    }
+
+    .archive-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 20px;
+    }
+
+    .archive-header {
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 40px;
+      color: #ffffff;
+      border-bottom: 1px solid #242424;
+      padding-bottom: 15px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .photo-card {
+      background: #111111;
+      border: 1px solid #242424;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(10%);
+    }
+
+    .photo-card.missing::after {
+      content: attr(data-missing);
+      color: #777;
+      font-size: 0.85rem;
+      padding: 16px;
+      text-align: center;
+    }
+
+    footer {
+      border-top: 1px solid #242424;
+      padding: 60px 20px;
+      text-align: center;
+      margin-top: 80px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .socials a {
+      color: #e8e8e8;
+      text-decoration: none;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+    }
+
+    .socials a:hover {
+      opacity: 0.5;
+    }
+
+    .copyright {
+      font-size: 0.8rem;
+      color: #666;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+
+  <div id="welcome-screen" role="button" tabindex="0">
+    <div class="welcome-text">WELCOME PRIME</div>
+    <div class="welcome-hint">Click to enter</div>
+  </div>
+
+  <div id="main-content">
+    <section class="bio-section">
+      <div class="bio-text">
+        <span class="name">Yusupov samandar</span>
+        <span>Semay 2009</span>
+        <span>June 10</span>
+        <span>New super model</span>
+        <span>Height: 5'6"</span>
+        <span>Weight: 52 kg</span>
+        <span class="quote">Beautiful pretty boy</span>
+      </div>
+    </section>
+
+    <section class="video-banner">
+      <video id="hero-video" loop playsinline preload="metadata">
+        <source src="Videobaner.mp4" type="video/mp4" />
+      </video>
+      <div id="video-error" class="media-error">Videobaner.mp4 not found next to index.html</div>
+    </section>
+
+    <section class="archive-section">
+      <div class="archive-header">ARCHIVE</div>
+      <div class="gallery-grid" id="gallery"></div>
+    </section>
+
+    <footer>
+      <div class="socials">
+        <a href="https://www.instagram.com/usama_yuser?knvt=d3ZzaXVlb3RpbmQ1" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+        <a href="https://www.tiktok.com/@yusbboht01o?_r=1&_t=ZT-9CRgXbSkFjC" target="_blank" rel="noopener noreferrer">TIKTOK</a>
+        <a href="https://t.me/gafdne" target="_blank" rel="noopener noreferrer">TELEGRAM</a>
+      </div>
+      <div class="copyright">© 2026 SEMAY. ALL RIGHTS RESERVED.</div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Галерея с проверкой наличия файлов
+    const gallery = document.getElementById('gallery');
+    const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+
+    for (let i = 1; i <= 11; i++) {
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+
+      const img = document.createElement('img');
+      const fileName = `Photo ${i}.jpeg`;
+      img.src = fileName;
+      img.alt = `Photo ${numerals[i - 1]}`;
+
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
+        card.classList.add('missing');
+        card.setAttribute('data-missing', `Missing: ${fileName}`);
+      });
+
+      card.appendChild(img);
+      gallery.appendChild(card);
+    }
+
+    // 2. Вход с экрана приветствия
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const mainContent = document.getElementById('main-content');
+    const video = document.getElementById('hero-video');
+    const videoError = document.getElementById('video-error');
+    let entered = false;
+
+    function enterSite() {
+      if (entered) return;
+      entered = true;
+
+      mainContent.classList.add('visible');
+      welcomeScreen.classList.add('hidden');
+
+      video.muted = false;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
+
+      setTimeout(() => {
+        welcomeScreen.style.display = 'none';
+      }, 550);
+    }
+
+    welcomeScreen.addEventListener('pointerdown', enterSite);
+    welcomeScreen.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') enterSite();
+    });
+
+    video.addEventListener('error', () => {
+      videoError.style.display = 'flex';
+    });
+
+    // 3. Матрица (безопасно)
+    try {
+      const canvas = document.getElementById('matrix-canvas');
+      const ctx = canvas.getContext('2d');
+      const fontSize = 16;
+      let drops = [];
+
+      function resize() {
+        canvas.width = window.innerWidth || 300;
+        canvas.height = window.innerHeight || 300;
+        const columns = Math.max(1, Math.floor(canvas.width / fontSize));
+        drops = Array(columns).fill(1);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      setInterval(() => {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00FF00';
+        ctx.font = fontSize + 'px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+          ctx.fillText('S', i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }, 50);
+    } catch (_) {}
+  </script>
+</body>
+</html>
